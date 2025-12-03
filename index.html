@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TON Payment WebApp</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script type="module">
+  import { TonConnect } from "https://cdn.jsdelivr.net/npm/@tonconnect/sdk/dist/tonconnect.esm.min.js";
+  window.TonConnect = TonConnect;
+</script>
+
+<style>
+body {
+    background: var(--tg-theme-bg-color);
+    color: var(--tg-theme-text-color);
+    overflow: hidden;
+    font-family: sans-serif;
+}
+.ton-bg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 480px;
+    height: 480px;
+    opacity: 0.15;
+    transform: translate(-50%, -50%);
+    animation: spin 23s linear infinite;
+    filter: blur(12px) drop-shadow(0 0 40px #0af);
+    pointer-events: none;
+    z-index: -1;
+}
+@keyframes spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+</style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-6">
+
+<img class="ton-bg" src="https://cryptologos.cc/logos/toncoin-ton-logo.png">
+
+<div class="w-full max-w-md bg-white/10 backdrop-blur-2xl rounded-3xl
+            border border-white/20 shadow-xl p-8 text-center relative z-10">
+
+    <h1 class="text-3xl font-bold mb-2">Premium Access</h1>
+    <p class="text-gray-300 mb-8">Подключите TON кошелёк и оплатите</p>
+
+    <button id="connect" class="w-full py-4 rounded-xl bg-blue-500 hover:bg-blue-600
+                   transition text-white font-semibold text-xl mb-4">
+        Подключить кошелёк
+    </button>
+
+    <button id="pay" class="w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-600
+                   transition text-white font-semibold text-xl" disabled>
+        Оплатить 1 TON
+    </button>
+
+    <p class="text-sm opacity-70 mt-6 break-all" id="wallet"></p>
+
+</div>
+
+<script type="module">
+const tg = Telegram.WebApp;
+tg.expand();
+
+const tonConnect = new TonConnect({
+    manifestUrl: "./tonconnect-manifest.json"
+});
+let walletInfo = null;
+
+const recipientAddress = "UQAoLGv1RGfY7smeGfZpwPb33DfrKgH6BAHAYTOF8Vz89Zsj";
+
+document.getElementById("connect").onclick = async () => {
+    try {
+        walletInfo = await tonConnect.connect();
+        document.getElementById("wallet").textContent = "Подключен: " + walletInfo.account.address;
+        document.getElementById("pay").disabled = false;
+    } catch(e) {
+        alert("Ошибка подключения кошелька");
+    }
+};
+
+document.getElementById("pay").onclick = async () => {
+    if (!walletInfo) return alert("Подключите кошелек");
+
+    const transfer = {
+        validUntil: Math.floor(Date.now()/1000) + 600,
+        messages: [
+            {
+                address: recipientAddress,
+                amount: "1000000000",
+                payload: ""
+            }
+        ]
+    };
+
+    try {
+        await tonConnect.sendTransaction(transfer);
+        alert("Оплата отправлена!");
+    } catch(e) {
+        alert("Ошибка оплаты");
+    }
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "TON Premium WebApp",
+  "description": "Оплата Premium через TON",
+  "icons": [
+    {
+      "src": "https://cryptologos.cc/logos/toncoin-ton-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "url": "https://nsw-projectile.vercel.app/index.html"
+}
